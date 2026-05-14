@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>钟熙凯 · Visual Portfolio</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=DM+Sans:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{
+    --black:#0a0a0a;
+    --white:#f5f4f0;
+    --gray:#888;
+    --light:#e8e7e3;
+    --font-display:'Cormorant Garamond',serif;
+    --font-body:'DM Sans',sans-serif;
+  }
+  html{scroll-behavior:smooth}
+  body{background:var(--black);color:var(--white);font-family:var(--font-body);font-weight:300;overflow-x:hidden}
+
+  /* ── NAV ── */
+  nav{
+    position:fixed;top:0;left:0;right:0;z-index:100;
+    display:flex;justify-content:space-between;align-items:center;
+    padding:1.5rem 3rem;
+    background:rgba(10,10,10,0.85);backdrop-filter:blur(8px);
+    border-bottom:0.5px solid rgba(245,244,240,0.08);
+    transition:padding 0.3s;
+  }
+  .nav-logo{font-family:var(--font-display);font-size:1.4rem;font-weight:300;letter-spacing:0.05em;color:var(--white)}
+  .nav-links{display:flex;gap:2.5rem}
+  .nav-links a{
+    color:var(--gray);text-decoration:none;
+    font-size:0.78rem;letter-spacing:0.12em;text-transform:uppercase;
+    transition:color 0.3s;
+  }
+  .nav-links a:hover{color:var(--white)}
+
+  /* ── HERO ── */
+  #hero{
+    display:flex;flex-direction:column;justify-content:flex-end;
+    padding:3rem;min-height:100vh;position:relative;
+    border-bottom:0.5px solid rgba(245,244,240,0.12);
+    overflow:hidden;
+  }
+  .hero-bg-text{
+    position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+    font-family:var(--font-display);font-size:clamp(8rem,22vw,18rem);
+    font-weight:300;color:rgba(245,244,240,0.025);
+    white-space:nowrap;user-select:none;pointer-events:none;
+    letter-spacing:-0.03em;
+  }
+  .hero-tag{font-size:0.72rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--gray);margin-bottom:2rem}
+  .hero-title{
+    font-family:var(--font-display);
+    font-size:clamp(3.5rem,9vw,7rem);
+    font-weight:300;line-height:1;letter-spacing:-0.01em;margin-bottom:1.5rem;
+  }
+  .hero-title em{font-style:italic;color:var(--gray)}
+  .hero-sub{
+    font-size:0.85rem;color:var(--gray);
+    max-width:340px;line-height:1.7;letter-spacing:0.02em;margin-bottom:3rem;
+  }
+  .hero-scroll{font-size:0.7rem;letter-spacing:0.18em;text-transform:uppercase;color:rgba(245,244,240,0.3)}
+  .hero-year{
+    position:absolute;top:8rem;right:3rem;
+    font-family:var(--font-display);font-size:clamp(6rem,18vw,14rem);
+    font-weight:300;color:rgba(245,244,240,0.04);line-height:1;user-select:none;
+  }
+
+  /* ── SECTIONS ── */
+  .section-header{
+    display:flex;justify-content:space-between;align-items:baseline;
+    margin-bottom:4rem;padding-bottom:1rem;
+    border-bottom:0.5px solid rgba(245,244,240,0.1);
+  }
+  .section-label{font-size:0.72rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--gray)}
+  .section-num{font-family:var(--font-display);font-size:0.9rem;color:rgba(245,244,240,0.2)}
+
+  /* ── WORK ── */
+  #work{padding:6rem 3rem;border-bottom:0.5px solid rgba(245,244,240,0.12)}
+  .filter-tabs{display:flex;gap:0.5rem;margin-bottom:3rem;flex-wrap:wrap}
+  .tab{
+    padding:0.4rem 1rem;
+    border:0.5px solid rgba(245,244,240,0.15);
+    background:transparent;color:var(--gray);
+    font-family:var(--font-body);font-size:0.72rem;
+    letter-spacing:0.1em;text-transform:uppercase;
+    cursor:pointer;transition:all 0.25s;
+  }
+  .tab:hover,.tab.active{border-color:var(--white);color:var(--white)}
+
+  .gallery-grid{
+    display:grid;grid-template-columns:repeat(12,1fr);
+    gap:1px;background:rgba(245,244,240,0.06);
+  }
+  .gallery-item{
+    background:var(--black);overflow:hidden;
+    cursor:pointer;position:relative;aspect-ratio:4/3;
+    transition:opacity 0.4s;
+  }
+  .gallery-item:nth-child(1){grid-column:span 8;aspect-ratio:16/9}
+  .gallery-item:nth-child(2){grid-column:span 4}
+  .gallery-item:nth-child(3){grid-column:span 4}
+  .gallery-item:nth-child(4){grid-column:span 4;aspect-ratio:3/4}
+  .gallery-item:nth-child(5){grid-column:span 4;aspect-ratio:3/4}
+  .gallery-item:nth-child(6){grid-column:span 8;aspect-ratio:16/9}
+
+  .gallery-img{
+    width:100%;height:100%;object-fit:cover;
+    display:flex;align-items:center;justify-content:center;
+    transition:transform 0.6s cubic-bezier(0.25,0.46,0.45,0.94);
+  }
+  .gallery-item:hover .gallery-img{transform:scale(1.04)}
+  .gallery-overlay{
+    position:absolute;inset:0;
+    background:linear-gradient(to top,rgba(0,0,0,0.75) 0%,transparent 50%);
+    opacity:0;transition:opacity 0.4s;
+    display:flex;align-items:flex-end;padding:1.5rem;
+  }
+  .gallery-item:hover .gallery-overlay{opacity:1}
+  .gallery-meta{color:var(--white)}
+  .gallery-cat{font-size:0.65rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--gray);margin-bottom:0.3rem}
+  .gallery-name{font-family:var(--font-display);font-size:1.1rem;font-weight:300}
+  .placeholder-img{
+    width:100%;height:100%;
+    display:flex;align-items:center;justify-content:center;
+    font-size:0.65rem;letter-spacing:0.15em;text-transform:uppercase;
+    color:rgba(245,244,240,0.12);
+  }
+  /* 上传真实图片后，将 placeholder-img div 替换为：
+     <img class="gallery-img" src="你的图片.jpg" alt="描述"> */
+
+  /* ── ABOUT ── */
+  #about{
+    display:grid;grid-template-columns:1fr 1fr;
+    min-height:70vh;
+    border-bottom:0.5px solid rgba(245,244,240,0.12);
+  }
+  .about-left{padding:6rem 3rem;border-right:0.5px solid rgba(245,244,240,0.1)}
+  .about-right{padding:6rem 3rem}
+  .about-tagline{
+    font-family:var(--font-display);
+    font-size:clamp(2rem,4vw,3.2rem);
+    font-weight:300;line-height:1.15;margin-bottom:2.5rem;
+  }
+  .about-tagline em{font-style:italic;color:var(--gray)}
+  .about-text{font-size:0.85rem;color:var(--gray);line-height:1.85;max-width:380px;margin-bottom:2rem}
+  .tools-label{
+    font-size:0.68rem;letter-spacing:0.18em;text-transform:uppercase;
+    color:rgba(245,244,240,0.35);margin-bottom:1rem;margin-top:2.5rem;
+  }
+  .tools-grid{display:flex;flex-wrap:wrap;gap:0.5rem}
+  .tool-pill{
+    padding:0.3rem 0.8rem;
+    border:0.5px solid rgba(245,244,240,0.15);
+    font-size:0.72rem;letter-spacing:0.05em;color:var(--gray);
+  }
+  .stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:2rem;margin-top:4rem}
+  .stat-num{font-family:var(--font-display);font-size:3rem;font-weight:300;line-height:1}
+  .stat-label{font-size:0.72rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--gray);margin-top:0.4rem}
+
+  /* ── TESTIMONIALS ── */
+  #testimonials{padding:6rem 3rem;border-bottom:0.5px solid rgba(245,244,240,0.12)}
+  .testimonial-grid{
+    display:grid;grid-template-columns:repeat(3,1fr);
+    gap:1px;background:rgba(245,244,240,0.06);margin-top:4rem;
+  }
+  .testimonial-card{background:var(--black);padding:2.5rem;transition:background 0.3s}
+  .testimonial-card:hover{background:#111}
+  .testimonial-quote{
+    font-family:var(--font-display);font-size:1rem;font-weight:300;
+    line-height:1.7;color:rgba(245,244,240,0.75);
+    margin-bottom:2rem;font-style:italic;
+  }
+  .testimonial-author{font-size:0.72rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--white)}
+  .testimonial-role{font-size:0.7rem;color:var(--gray);margin-top:0.2rem}
+  .brand-row{
+    display:flex;flex-wrap:wrap;gap:2rem;
+    margin-top:4rem;padding-top:3rem;
+    border-top:0.5px solid rgba(245,244,240,0.08);
+    align-items:center;
+  }
+  .brand-name{
+    font-family:var(--font-display);font-size:1.1rem;
+    color:rgba(245,244,240,0.25);letter-spacing:0.05em;
+    transition:color 0.3s;cursor:default;
+  }
+  .brand-name:hover{color:rgba(245,244,240,0.7)}
+
+  /* ── CONTACT ── */
+  #contact{
+    padding:8rem 3rem;
+    display:flex;justify-content:space-between;align-items:flex-end;
+    gap:4rem;flex-wrap:wrap;
+    border-top:0.5px solid rgba(245,244,240,0.08);
+  }
+  .big-cta{
+    font-family:var(--font-display);
+    font-size:clamp(2.5rem,6vw,5rem);
+    font-weight:300;line-height:1.05;margin-bottom:2rem;
+  }
+  .big-cta em{font-style:italic;color:var(--gray)}
+  .cta-btn{
+    display:inline-block;padding:0.9rem 2.5rem;
+    border:0.5px solid rgba(245,244,240,0.5);
+    color:var(--white);text-decoration:none;
+    font-size:0.78rem;letter-spacing:0.15em;text-transform:uppercase;
+    transition:all 0.3s;cursor:pointer;background:transparent;
+  }
+  .cta-btn:hover{background:var(--white);color:var(--black)}
+  .contact-right{text-align:right}
+  .contact-block{margin-bottom:1.8rem}
+  .contact-info-label{
+    font-size:0.68rem;letter-spacing:0.18em;text-transform:uppercase;
+    color:var(--gray);margin-bottom:0.4rem;
+  }
+  .contact-info-val{
+    font-family:var(--font-display);font-size:0.95rem;
+    color:var(--white);text-decoration:none;
+    display:block;line-height:1.6;transition:color 0.3s;
+  }
+  .contact-info-val:hover{color:var(--gray)}
+  .social-row{display:flex;gap:1.5rem;justify-content:flex-end;margin-top:0.5rem}
+  .social-link{
+    font-size:0.7rem;letter-spacing:0.12em;text-transform:uppercase;
+    color:var(--gray);text-decoration:none;transition:color 0.3s;
+    border-bottom:0.5px solid transparent;
+  }
+  .social-link:hover{color:var(--white);border-bottom-color:rgba(245,244,240,0.3)}
+
+  /* ── FOOTER ── */
+  footer{
+    padding:1.5rem 3rem;
+    border-top:0.5px solid rgba(245,244,240,0.08);
+    display:flex;justify-content:space-between;align-items:center;
+  }
+  .footer-copy{font-size:0.7rem;color:rgba(245,244,240,0.2);letter-spacing:0.05em}
+  .footer-name{font-family:var(--font-display);font-size:0.85rem;color:rgba(245,244,240,0.35)}
+
+  /* ── UTILITY ── */
+  .hidden{display:none!important}
+
+  /* ── RESPONSIVE ── */
+  @media(max-width:768px){
+    nav{padding:1.2rem 1.5rem}
+    .nav-links{gap:1.5rem}
+    #hero{padding:2rem 1.5rem}
+    .hero-year{display:none}
+    #work,#testimonials{padding:4rem 1.5rem}
+    .gallery-item:nth-child(1),
+    .gallery-item:nth-child(6){grid-column:span 12}
+    .gallery-item:nth-child(2),
+    .gallery-item:nth-child(3),
+    .gallery-item:nth-child(4),
+    .gallery-item:nth-child(5){grid-column:span 6}
+    #about{grid-template-columns:1fr}
+    .about-left{border-right:none;border-bottom:0.5px solid rgba(245,244,240,0.1);padding:4rem 1.5rem}
+    .about-right{padding:4rem 1.5rem}
+    .testimonial-grid{grid-template-columns:1fr}
+    #contact{padding:5rem 1.5rem;flex-direction:column;align-items:flex-start}
+    .contact-right{text-align:left}
+    .social-row{justify-content:flex-start}
+    footer{padding:1.2rem 1.5rem}
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════ NAV ══════════ -->
+<nav>
+  <div class="nav-logo">钟熙凯</div>
+  <div class="nav-links">
+    <a href="#work">作品</a>
+    <a href="#about">关于</a>
+    <a href="#testimonials">合作</a>
+    <a href="#contact">联系</a>
+  </div>
+</nav>
+
+<!-- ══════════ HERO ══════════ -->
+<section id="hero">
+  <div class="hero-bg-text">PORTFOLIO</div>
+  <div class="hero-year">2025</div>
+  <div class="hero-tag">创意作品集 · Visual Portfolio</div>
+  <h1 class="hero-title">摄影<br><em>与创意</em><br>设计</h1>
+  <p class="hero-sub">人像写真 · 详情页设计 · 工具应用 · 漫剧创作<br>用影像与设计语言，构建品牌叙事。</p>
+  <div class="hero-scroll">↓ 滚动浏览</div>
+</section>
+
+<!-- ══════════ WORK ══════════ -->
+<section id="work">
+  <div class="section-header">
+    <span class="section-label">精选作品</span>
+    <span class="section-num">01</span>
+  </div>
+
+  <div class="filter-tabs">
+    <button class="tab active" data-filter="all">全部</button>
+    <button class="tab" data-filter="photo">人像写真</button>
+    <button class="tab" data-filter="design">详情页设计</button>
+    <button class="tab" data-filter="manga">漫剧</button>
+    <button class="tab" data-filter="app">工具应用</button>
+  </div>
+
+  <div class="gallery-grid" id="gallery">
+
+    <!-- ✏️ 替换图片说明：
+         把下方 <div class="gallery-img placeholder-img" ...>文字</div>
+         替换成 <img class="gallery-img" src="你的图片文件名.jpg" alt="描述">
+         图片文件放在与 index.html 同一个文件夹内即可。
+    -->
+
+    <div class="gallery-item" data-cat="photo">
+      <div class="gallery-img placeholder-img" style="background:#111">人像写真</div>
+      <div class="gallery-overlay">
+        <div class="gallery-meta">
+          <div class="gallery-cat">Photography</div>
+          <div class="gallery-name">自然光人像系列</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="gallery-item" data-cat="design">
+      <div class="gallery-img placeholder-img" style="background:#0d0d0d">设计</div>
+      <div class="gallery-overlay">
+        <div class="gallery-meta">
+          <div class="gallery-cat">Design</div>
+          <div class="gallery-name">品牌主图设计</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="gallery-item" data-cat="manga">
+      <div class="gallery-img placeholder-img" style="background:#0f0f0f">漫剧</div>
+      <div class="gallery-overlay">
+        <div class="gallery-meta">
+          <div class="gallery-cat">Manga</div>
+          <div class="gallery-name">原创漫剧第一话</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="gallery-item" data-cat="app">
+      <div class="gallery-img placeholder-img" style="background:#0c0c0c">工具</div>
+      <div class="gallery-overlay">
+        <div class="gallery-meta">
+          <div class="gallery-cat">App</div>
+          <div class="gallery-name">AI 提示词工具</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="gallery-item" data-cat="design">
+      <div class="gallery-img placeholder-img" style="background:#0e0e0e">电商</div>
+      <div class="gallery-overlay">
+        <div class="gallery-meta">
+          <div class="gallery-cat">E-commerce</div>
+          <div class="gallery-name">淘宝详情页主图</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="gallery-item" data-cat="photo">
+      <div class="gallery-img placeholder-img" style="background:#121212">写真</div>
+      <div class="gallery-overlay">
+        <div class="gallery-meta">
+          <div class="gallery-cat">Photography</div>
+          <div class="gallery-name">胶片风城市写真</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ══════════ ABOUT ══════════ -->
+<section id="about">
+  <div class="about-left">
+    <div class="section-header">
+      <span class="section-label">关于我</span>
+      <span class="section-num">02</span>
+    </div>
+    <h2 class="about-tagline">影像创作者<br><em>与视觉叙事者</em></h2>
+    <p class="about-text">专注于人像摄影与品牌视觉设计，将东方美学融入现代视觉语言。擅长通过光影、构图与色彩，讲述独特的视觉故事。</p>
+    <p class="about-text">同时涉足漫剧创作与工具类应用设计，探索图像与叙事的边界。</p>
+    <div class="tools-label">常用工具</div>
+    <div class="tools-grid">
+      <span class="tool-pill">Photoshop</span>
+      <span class="tool-pill">Lightroom</span>
+      <span class="tool-pill">Figma</span>
+      <span class="tool-pill">Stable Diffusion</span>
+      <span class="tool-pill">Midjourney</span>
+      <span class="tool-pill">Procreate</span>
+      <span class="tool-pill">Final Cut Pro</span>
+    </div>
+  </div>
+  <div class="about-right">
+    <!-- ✏️ 修改这里的数字和标签 -->
+    <div class="stats-grid">
+      <div><div class="stat-num">200+</div><div class="stat-label">完成项目</div></div>
+      <div><div class="stat-num">50+</div><div class="stat-label">合作品牌</div></div>
+      <div><div class="stat-num">5年</div><div class="stat-label">创作经验</div></div>
+      <div><div class="stat-num">98%</div><div class="stat-label">客户满意度</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ TESTIMONIALS ══════════ -->
+<section id="testimonials">
+  <div class="section-header">
+    <span class="section-label">客户评价 · 合作品牌</span>
+    <span class="section-num">03</span>
+  </div>
+
+  <!-- ✏️ 替换为真实客户评价 -->
+  <div class="testimonial-grid">
+    <div class="testimonial-card">
+      <p class="testimonial-quote">"镜头语言非常成熟，拍出来的照片超出预期，光影处理尤其出色，一定会再次合作。"</p>
+      <div class="testimonial-author">李 × 品牌主理人</div>
+      <div class="testimonial-role">服装独立品牌</div>
+    </div>
+    <div class="testimonial-card">
+      <p class="testimonial-quote">"详情页设计转化率提升明显，视觉逻辑清晰，完全理解我们的产品调性。"</p>
+      <div class="testimonial-author">张 × 电商运营总监</div>
+      <div class="testimonial-role">美妆品牌</div>
+    </div>
+    <div class="testimonial-card">
+      <p class="testimonial-quote">"漫剧脚本与分镜都令人惊喜，故事节奏拿捏得很好，团队协作非常顺畅。"</p>
+      <div class="testimonial-author">王 × 内容策划</div>
+      <div class="testimonial-role">MCN 机构</div>
+    </div>
+  </div>
+
+  <!-- ✏️ 替换为真实合作品牌名 -->
+  <div class="brand-row">
+    <span class="brand-name">品牌 A</span>
+    <span class="brand-name">品牌 B</span>
+    <span class="brand-name">品牌 C</span>
+    <span class="brand-name">品牌 D</span>
+    <span class="brand-name">品牌 E</span>
+    <span class="brand-name">品牌 F</span>
+  </div>
+</section>
+
+<!-- ══════════ CONTACT ══════════ -->
+<section id="contact">
+  <div class="contact-left">
+    <p class="big-cta">开始一个<br><em>新项目</em></p>
+    <a class="cta-btn" href="mailto:Zxk981120@gmail.com">发送合作邀约 →</a>
+  </div>
+  <div class="contact-right">
+    <div class="contact-block">
+      <div class="contact-info-label">Gmail</div>
+      <a class="contact-info-val" href="mailto:Zxk981120@gmail.com">Zxk981120@gmail.com</a>
+    </div>
+    <div class="contact-block">
+      <div class="contact-info-label">QQ 邮箱</div>
+      <a class="contact-info-val" href="mailto:993668968@qq.com">993668968@qq.com</a>
+    </div>
+    <div class="contact-block">
+      <div class="contact-info-label">微信</div>
+      <span class="contact-info-val">In-miracles1002</span>
+    </div>
+    <div class="social-row">
+      <a class="social-link" href="https://github.com/wuhen1998" target="_blank">GitHub</a>
+      <a class="social-link" href="#">Discord: lvpo.</a>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ FOOTER ══════════ -->
+<footer>
+  <span class="footer-copy">© 2025 钟熙凯 · All rights reserved</span>
+  <span class="footer-name">ZhongXiKai Portfolio</span>
+</footer>
+
+<script>
+  // ── 作品分类筛选 ──
+  document.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', function() {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      this.classList.add('active');
+      const filter = this.dataset.filter;
+      document.querySelectorAll('.gallery-item').forEach(item => {
+        if (filter === 'all' || item.dataset.cat === filter) {
+          item.classList.remove('hidden');
+        } else {
+          item.classList.add('hidden');
+        }
+      });
+    });
+  });
+
+  // ── 导航高亮当前区块 ──
+  const sections = document.querySelectorAll('section[id]');
+  const navLinks = document.querySelectorAll('.nav-links a');
+  window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(sec => {
+      if (window.scrollY >= sec.offsetTop - 120) current = sec.id;
+    });
+    navLinks.forEach(a => {
+      a.style.color = a.getAttribute('href') === '#' + current
+        ? 'var(--white)' : '';
+    });
+  });
+</script>
+</body>
+</html>
